@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusShop | Premium Storefront</title>
+    <style>
+        /* Modern Premium Styling Engine */
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --border: #e2e8f0;
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            padding-bottom: 60px;
+            overflow-x: hidden;
+        }
+
+        /* Full Screen Auth Page View */
+        .auth-page-container {
+            display: flex;
+            min-height: 100vh;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1000;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .auth-page-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        .auth-page-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        .auth-page-card .brand-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-page-card .brand-logo {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+        .auth-page-card .brand-logo span { color: var(--accent); }
+        .auth-page-card .brand-subtitle { color: var(--text-muted); font-size: 15px; }
+
+        .auth-page-card h2 { margin-bottom: 24px; font-weight: 800; font-size: 22px; text-align: center;}
+
+        /* Main Storefront Layout (Hidden until Login) */
+        .storefront-layout {
+            opacity: 1;
+            transition: opacity 0.4s ease;
+        }
+        .storefront-layout.blur-mode {
+            filter: blur(5px);
+            pointer-events: none;
+        }
+
+        /* Navigation Bar */
+        nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+        .logo span { color: var(--accent); }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Nav Action Buttons */
+        .cart-toggle-btn, .auth-nav-btn {
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .cart-toggle-btn:hover, .auth-nav-btn:hover {
+            background: var(--accent);
+        }
+
+        .auth-nav-btn {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .cart-count-badge {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: 12px;
+        }
+
+        .user-greeting {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Main Grid Wrapper */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .header-section {
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .header-section h1 {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .header-section p {
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        /* Product Catalog Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 30px;
+        }
+
+        /* Elite Product Card */
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05), 0 10px 10px -5px rgba(0,0,0,0.02);
+        }
+
+        .image-container {
+            width: 100%;
+            aspect-ratio: 1;
+            background: #f1f5f9;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .product-card:hover .image-container img {
+            transform: scale(1.05);
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .card-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.2;
+        }
+
+        .product-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .price-tag {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .buy-btn {
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .buy-btn:hover {
+            background: var(--accent);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            text-align: center;
+            padding: 40px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        /* Slide-out Shopping Cart Framework */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: var(--bg-card);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.05);
+            z-index: 200;
+            transition: right 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid var(--border);
+        }
+
+        .cart-sidebar.open { right: 0; }
+
+        .cart-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h2 { font-size: 20px; font-weight: 800; }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .cart-items-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .cart-item-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+
+        .cart-item-info { flex-grow: 1; }
+        .cart-item-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .cart-item-info p { font-size: 14px; color: var(--accent); font-weight: 700; }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .qty-btn {
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .cart-footer-panel {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            background: #fafafa;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 16px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checkout-btn:hover { background: var(--accent-hover); }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 15px;
+            transition: background 0.2s;
+        }
+
+        .auth-submit-btn:hover { background: var(--accent-hover); }
+
+        .switch-auth-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .switch-auth-link span { color: var(--accent); font-weight: 600; }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.15);
+            backdrop-filter: blur(2px);
+            z-index: 150;
+            display: none;
+        }
+        /* Fixed overlay bug */
+        .cart-overlay.open { display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-page-container" id="auth-page-view">
+        <div class="auth-page-card">
+            <div class="brand-header">
+                <div class="brand-logo">NEXUS<span>SHOP</span></div>
+                <div class="brand-subtitle">Premium Internship Storefront E-Commerce</div>
+            </div>
+            
+            <h2 id="page-title">Sign In to Your Account</h2>
+            
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                <div class="form-group" id="name-group" style="display:none;">
+                    <label>Full Name</label>
+                    <input type="text" id="auth-name" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="auth-email" placeholder="example@gmail.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="auth-submit-btn" id="auth-submit-text">Login</button>
+                <div class="switch-auth-link" id="auth-switch-msg" onclick="toggleAuthMode()">
+                    Don't have an account? <span>Sign up</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="storefront-layout blur-mode" id="main-store-layout">
+        <nav>
+            <div class="logo">NEXUS<span>SHOP</span></div>
+            <div class="nav-actions">
+                <div id="nav-auth-section">
+                    </div>
+                <button class="cart-toggle-btn" onclick="toggleCart(true)">
+                    🛒 Cart <span class="cart-count-badge" id="global-cart-count">0</span>
+                </button>
+            </div>
+        </nav>
+
+        <div class="container">
+            <div class="header-section">
+                <h1>Discover Products</h1>
+                <p>Elevate your space with our curated product portfolio.</p>
+            </div>
+
+            <div id="loading" class="loader">Loading premium showroom items...</div>
+            <div class="product-grid" id="catalog-grid"></div>
+        </div>
+    </div>
+
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart(false)"></div>
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h2>Shopping Cart</h2>
+            <button class="close-btn" onclick="toggleCart(false)">&times;</button>
+        </div>
+        <div class="cart-items-container" id="cart-items-wrapper"></div>
+        <div class="cart-footer-panel">
+            <div class="total-row">
+                <span>Subtotal:</span>
+                <span id="cart-subtotal">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <script>
+        // State memory
+        let cart = JSON.parse(localStorage.getItem('nexus_cart')) || [];
+        let user = JSON.parse(localStorage.getItem('nexus_user')) || null;
+        let rawProductsList = [];
+        let authMode = 'login';
+
+        // 6 distinct high-resolution image placeholders mapped exactly to product spots
+        const dynamicImageGallery = [
+            "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=500", // 1: Keyboard
+            "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=500", // 2: Mouse
+            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500", // 3: Headphones
+            "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500", // 4: Monitor
+            "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=500", // 5: Backpack
+            "https://images.unsplash.com/photo-1585776245991-cf89dd7fc73a?w=500"  // 6: Desk Mat / Workspace Alternate Setup image
+        ];
+
+        // App Boot Loader Engine
+        function initApp() {
+            if (user) {
+                document.getElementById('auth-page-view').classList.add('hidden');
+                document.getElementById('main-store-layout').classList.remove('blur-mode');
+                renderUserNav();
+                loadProducts();
+            } else {
+                document.getElementById('auth-page-view').classList.remove('hidden');
+                document.getElementById('main-store-layout').classList.add('blur-mode');
+                updatePageAuthUI();
+            }
+        }
+
+        async function loadProducts() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/products');
+                const data = await response.json();
+                
+                rawProductsList = data.products || data;
+
+                document.getElementById('loading').style.display = 'none';
+                const grid = document.getElementById('catalog-grid');
+                grid.innerHTML = ''; 
+                
+                if (!rawProductsList || rawProductsList.length === 0) {
+                    grid.innerHTML = `<p class="loader">Inventory database is currently empty.</p>`;
+                    return;
+                }
+
+                rawProductsList.forEach((product, index) => {
+                    try {
+                        // Safe index allocation with wrap-around protection
+                        const galleryIndex = index % dynamicImageGallery.length;
+                        const imgUrl = product.image || dynamicImageGallery[galleryIndex];
+                        product.image = imgUrl;
+
+                        // Crash proof safety overrides for undefined or partial fields
+                        const safeId = product._id || `fallback-id-${index}`;
+                        const displayPrice = product.price ? Number(product.price).toFixed(2) : "0.00";
+
+                        const card = document.createElement('div');
+                        card.className = 'product-card';
+                        card.innerHTML = `
+                            <div class="image-container">
+                                <span class="category-badge">${product.category || 'General'}</span>
+                                <img src="${imgUrl}" alt="${product.name || 'Premium Item'}" onerror="this.src='https://images.unsplash.com/photo-1531403009284-440f080d1e12?w=500'">
+                            </div>
+                            <div class="card-body">
+                                <h3 class="product-title">${product.name || 'Premium Item'}</h3>
+                                <p class="product-desc">${product.description || 'No data overview available.'}</p>
+                                <div class="card-footer">
+                                    <span class="price-tag">$${displayPrice}</span>
+                                    <button class="buy-btn" onclick="addToCart('${safeId}')">Add to Cart</button>
+                                </div>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    } catch (singleCardError) {
+                        console.error(`Crash bypassed at item index ${index}:`, singleCardError);
+                    }
+                });
+
+                renderCartUI();
+            } catch (err) {
+                console.error("Network interface error:", err);
+                document.getElementById('loading').innerText = "Failed to synchronize product data stream.";
+            }
+        }
+
+        /* View Switching Logic for dedicated Auth Pages */
+        function toggleAuthMode() {
+            authMode = (authMode === 'login') ? 'signup' : 'login';
+            updatePageAuthUI();
+        }
+
+        function updatePageAuthUI() {
+            const title = document.getElementById('page-title');
+            const nameGroup = document.getElementById('name-group');
+            const submitBtn = document.getElementById('auth-submit-text');
+            const switchMsg = document.getElementById('auth-switch-msg');
+
+            if (authMode === 'login') {
+                title.innerText = 'Sign In to Your Account';
+                nameGroup.style.display = 'none';
+                submitBtn.innerText = 'Login';
+                switchMsg.innerHTML = "Don't have an account? <span>Sign up</span>";
+            } else {
+                title.innerText = 'Create Your Free Account';
+                nameGroup.style.display = 'block';
+                submitBtn.innerText = 'Register';
+                switchMsg.innerHTML = "Already registered? <span>Sign in</span>";
+            }
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value;
+
+            const endpoint = authMode === 'login' ? '/api/users/login' : '/api/users/signup';
+            const payload = authMode === 'login' ? { email, password } : { name, email, password };
+
+            try {
+                const res = await fetch(`http://127.0.0.1:5000${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                
+                if (!res.ok) {
+                    alert(data.message || "Authentication routing rejected.");
+                    return;
+                }
+
+                user = data;
+                localStorage.setItem('nexus_user', JSON.stringify(user));
+                
+                document.getElementById('auth-page-view').classList.add('hidden');
+                document.getElementById('main-store-layout').classList.remove('blur-mode');
+                
+                renderUserNav();
+                loadProducts();
+                alert(`Welcome back to NexusShop, ${user.name}!`);
+            } catch (err) {
+                console.error("Auth pipeline connection failure:", err);
+                alert("Server down or communication port missing.");
+            }
+        }
+
+        function handleLogout() {
+            user = null;
+            localStorage.removeItem('nexus_user');
+            
+            document.getElementById('auth-page-view').classList.remove('hidden');
+            document.getElementById('main-store-layout').classList.add('blur-mode');
+            
+            document.getElementById('auth-form').reset();
+            authMode = 'login';
+            updatePageAuthUI();
+            alert("Session disconnected safely.");
+        }
+
+        function renderUserNav() {
+            const container = document.getElementById('nav-auth-section');
+            if (user) {
+                container.innerHTML = `
+                    <span class="user-greeting">Hi, ${user.name}</span>
+                    <button class="auth-nav-btn" style="margin-left:10px;" onclick="handleLogout()">Logout</button>
+                `;
+            }
+        }
+
+        /* Shopping Cart Actions & Animations */
+        function toggleCart(open) {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            if (open) {
+                sidebar.classList.add('open');
+                overlay.classList.add('open');
+            } else {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            }
+        }
+
+        function addToCart(productId) {
+            const product = rawProductsList.find(p => p._id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item._id === productId);
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cart.push({
+                    _id: product._id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    qty: 1
+                });
+            }
+            saveAndRenderCart();
+            toggleCart(true); 
+        }
+
+        function changeQuantity(productId, delta) {
+            const item = cart.find(item => item._id === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(item => item._id !== productId);
+            }
+            saveAndRenderCart();
+        }
+
+        function saveAndRenderCart() {
+            localStorage.setItem('nexus_cart', JSON.stringify(cart));
+            renderCartUI();
+        }
+
+        function renderCartUI() {
+            const itemsWrapper = document.getElementById('cart-items-wrapper');
+            const globalCounter = document.getElementById('global-cart-count');
+            const subtotalLabel = document.getElementById('cart-subtotal');
+
+            itemsWrapper.innerHTML = '';
+            
+            if (cart.length === 0) {
+                itemsWrapper.innerHTML = `<p style="text-align:center; color:var(--text-muted); margin-top:40px;">Your cart is empty.</p>`;
+                globalCounter.innerText = '0';
+                subtotalLabel.innerText = '$0.00';
+                return;
+            }
+
+            let totalCount = 0;
+            let totalPrice = 0;
+
+            cart.forEach(item => {
+                totalCount += item.qty;
+                totalPrice += item.price * item.qty;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <img src="${item.image}" class="cart-item-img" alt="${item.name}">
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>$${Number(item.price).toFixed(2)}</p>
+                    </div>
+                    <div class="quantity-controls">
+                        <button class="qty-btn" onclick="changeQuantity('${item._id}', -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQuantity('${item._id}', 1)">+</button>
+                    </div>
+                `;
+                itemsWrapper.appendChild(itemDiv);
+            });
+
+            globalCounter.innerText = totalCount;
+            subtotalLabel.innerText = `$${totalPrice.toFixed(2)}`;
+        }
+
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                alert("Your shopping cart is empty!");
+                return;
+            }
+            alert(`Order verified for ${user.name}! Secure pipeline checkout sum: ${document.getElementById('cart-subtotal').innerText}`);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
